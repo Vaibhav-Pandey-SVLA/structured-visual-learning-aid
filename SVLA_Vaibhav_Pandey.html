@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVLA — Structured Visual Learning Aid | Vaibhav Pandey</title>
+<meta name="description" content="SVLA (Structured Visual Learning Aid) — Created and authored by Vaibhav Pandey (Class 9, Omkarvidya Mandir School, Naroli, Silvassa).">
+<meta name="author" content="Vaibhav Pandey">
+<meta name="creator" content="Vaibhav Pandey">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="SVLA — Structured Visual Learning Aid">
+<meta property="og:description" content="Created and authored by Vaibhav Pandey (Class 9, Silvassa).">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "SVLA — Structured Visual Learning Aid",
+  "applicationCategory": "EducationalApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Vaibhav Pandey"
+  },
+  "creator": {
+    "@type": "Person",
+    "name": "Vaibhav Pandey"
+  }
+}
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Moving laser scan beam over uploaded textbook image */
+  @keyframes laserSweep {
+    0% { top: 0%; }
+    100% { top: 96%; }
+  }
+  .scan-laser {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #0ea5e9, #2563eb, #0ea5e9, transparent);
+    box-shadow: 0 0 16px 4px rgba(14, 165, 233, 0.75);
+    animation: laserSweep 1.3s ease-in-out infinite alternate;
+  }
+
+  /* Subtle fade-in for view transitions */
+  .view-panel { display: none; }
+  .view-panel.active {
+    display: block;
+    animation: fadeUp 0.22s ease-out;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Mind-map connector line */
+  .mm-line {
+    width: 2px;
+    height: 24px;
+    background: #94a3b8;
+    margin: 0 auto;
+    position: relative;
+  }
+  .mm-line::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: -4px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid #94a3b8;
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- TOP NAVIGATION -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('home')">
+      <div class="w-9 h-9 rounded-xl bg-slate-900 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+        SV
+      </div>
+      <div>
+        <div class="font-bold text-slate-900 leading-none tracking-tight">SVLA</div>
+        <div class="text-[11px] text-slate-500 leading-tight mt-0.5 hidden sm:block" data-i18n="tagline">Structured Visual Learning Aid</div>
+      </div>
+    </div>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex items-center gap-1">
+      <button onclick="switchView('home')" data-nav="home" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-900 bg-slate-100" data-i18n="nav_home">Home</button>
+      <button onclick="switchView('mindmap')" data-nav="mindmap" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900" data-i18n="nav_mindmap">Mind Map</button>
+      <button onclick="switchView('scan')" data-nav="scan" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900" data-i18n="nav_scan">Scan</button>
+      <button onclick="switchView('quiz')" data-nav="quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900" data-i18n="nav_quiz">Quiz</button>
+      <button onclick="switchView('ask')" data-nav="ask" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900" data-i18n="nav_ask">Ask AI</button>
+    </nav>
+
+    <!-- Language Switcher -->
+    <div class="flex items-center gap-2">
+      <select id="langSelect" onchange="setLanguage(this.value)" class="text-xs font-semibold border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 outline-none focus:border-blue-500 cursor-pointer">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="gu">ગુજરાતી</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Mobile Nav -->
+  <div class="md:hidden flex items-center gap-1 overflow-x-auto px-4 py-2 border-t border-slate-100 bg-white">
+    <button onclick="switchView('home')" data-nav="home" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-900 bg-slate-100" data-i18n="nav_home">Home</button>
+    <button onclick="switchView('mindmap')" data-nav="mindmap" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600" data-i18n="nav_mindmap">Mind Map</button>
+    <button onclick="switchView('scan')" data-nav="scan" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600" data-i18n="nav_scan">Scan</button>
+    <button onclick="switchView('quiz')" data-nav="quiz" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600" data-i18n="nav_quiz">Quiz</button>
+    <button onclick="switchView('ask')" data-nav="ask" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600" data-i18n="nav_ask">Ask AI</button>
+  </div>
+</header>
+
+<!-- NOTIFICATION TOAST (NO alert()) -->
+<div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg max-w-sm"></div>
+
+<!-- MAIN LAYOUT WITH PERSISTENT OWNER / FOUNDER COLUMN -->
+<div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+  <!-- LEFT: MAIN WORKSPACE (9 cols on desktop) -->
+  <main class="lg:col-span-9 min-w-0">
+
+    <!-- 1. HOME VIEW -->
+    <section id="view-home" class="view-panel active">
+      <div class="bg-white border border-slate-200 rounded-2xl p-8 sm:p-12 shadow-sm text-center">
+        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-100 px-3 py-1 rounded-full mb-4" data-i18n="hero_pill">
+          Real AI • Word-by-Word Clarity
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight max-w-2xl mx-auto" data-i18n="hero_title">
+          Understand any textbook page or topic clearly.
+        </h1>
+        <p class="text-slate-500 text-base sm:text-lg mt-4 max-w-xl mx-auto" data-i18n="hero_sub">
+          Type any topic or upload a textbook photo. SVLA breaks down every key term, builds a visual mind map, and generates a 4-question conceptual quiz.
+        </p>
+
+        <!-- Clean Search Bar -->
+        <div class="mt-8 max-w-xl mx-auto flex flex-col sm:flex-row gap-2.5 bg-white border border-slate-300 rounded-2xl p-2 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition">
+          <input id="homeTopicInput" type="text" placeholder="Enter any topic or chapter name..." onkeydown="if(event.key==='Enter') startFromHome()" class="flex-1 px-4 py-2.5 text-sm sm:text-base outline-none bg-transparent text-slate-900">
+          <button onclick="startFromHome()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition cursor-pointer" data-i18n="btn_generate">
+            Generate
+          </button>
+        </div>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button onclick="switchView('scan')" class="text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl transition cursor-pointer" data-i18n="btn_upload_page">
+            Upload Textbook Photo / Paragraph →
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Minimal Feature Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-3">1</div>
+          <h3 class="font-bold text-slate-900 mb-1" data-i18n="feat1_t">Word-by-Word Explanation</h3>
+          <p class="text-sm text-slate-500" data-i18n="feat1_d">Every difficult word and sentence explained in simple, clear English.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center font-bold mb-3">2</div>
+          <h3 class="font-bold text-slate-900 mb-1" data-i18n="feat2_t">Visual Mind Map</h3>
+          <p class="text-sm text-slate-500" data-i18n="feat2_d">Color-coded concept cards and real-life examples tailored to your exact topic.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold mb-3">3</div>
+          <h3 class="font-bold text-slate-900 mb-1" data-i18n="feat3_t">4-Question Quiz</h3>
+          <p class="text-sm text-slate-500" data-i18n="feat3_d">Conceptual check questions automatically generated from what you just studied.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MIND MAP / TOPIC SEARCH VIEW -->
+    <section id="view-mindmap" class="view-panel">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm mb-6">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="mindmapTopicInput" type="text" placeholder="Enter any topic or chapter..." onkeydown="if(event.key==='Enter') runTopicAI()" class="flex-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500">
+          <button onclick="runTopicAI()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition cursor-pointer" data-i18n="btn_scan_explain">
+            Scan & Explain
+          </button>
+        </div>
+      </div>
+
+      <!-- 1% -> 100% Progress Indicator -->
+      <div id="mindmapProgress" class="hidden bg-white border border-blue-200 rounded-2xl p-8 text-center shadow-sm mb-6">
+        <div id="mmPct" class="text-4xl font-extrabold text-blue-600 tabular-nums">1%</div>
+        <div id="mmStage" class="text-sm font-medium text-slate-500 mt-1 mb-4">Connecting to SVLA AI...</div>
+        <div class="w-full max-w-md h-2.5 bg-slate-100 rounded-full mx-auto overflow-hidden">
+          <div id="mmFill" class="h-full bg-gradient-to-r from-blue-600 to-teal-500 rounded-full transition-all duration-150" style="width: 1%"></div>
+        </div>
+      </div>
+
+      <!-- Generated Output Container -->
+      <div id="mindmapResult">
+        <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center text-slate-500 text-sm">
+          Enter a topic above or scan a textbook page in the <strong>Scan</strong> tab to generate your visual mind map and simple explanation.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SCAN TAB (IMAGE UPLOAD + PARAGRAPH PASTE) -->
+    <section id="view-scan" class="view-panel">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900" data-i18n="scan_title">Scan Textbook Photo or Paste Paragraph</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-5" data-i18n="scan_sub">Upload a clear photo of your textbook page OR paste any paragraph below for word-by-word explanation and a structured mind map.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Upload Image -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Option A: Textbook Photo</label>
+            <div onclick="document.getElementById('pagePhotoInput').click()" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 rounded-xl p-6 text-center cursor-pointer transition">
+              <div class="text-2xl mb-1">📷</div>
+              <div class="text-sm font-semibold text-slate-700">Click to upload photo</div>
+              <div class="text-xs text-slate-400 mt-1">JPG, PNG, WEBP</div>
+              <input id="pagePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handlePageImage(event)">
+            </div>
+            <div id="imagePreviewWrap" class="hidden mt-3 text-center">
+              <div class="relative inline-block rounded-xl overflow-hidden border border-slate-200 max-w-full">
+                <img id="imagePreviewEl" alt="Textbook preview" class="max-h-56 block mx-auto">
+                <div id="scanLaserBeam" class="scan-laser hidden"></div>
+              </div>
+              <div class="mt-2">
+                <button onclick="clearUploadedImage()" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Remove image</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paste Paragraph -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Option B: Paste Paragraph</label>
+            <textarea id="pasteParagraphInput" rows="7" placeholder="Paste any paragraph or sentence from your textbook here..." class="w-full border border-slate-200 rounded-xl p-3.5 text-sm outline-none focus:border-blue-500 resize-y bg-slate-50 focus:bg-white"></textarea>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col sm:flex-row gap-3 items-center justify-between pt-4 border-t border-slate-100">
+          <span class="text-xs text-slate-500">AI extracts every key term, builds a mind map &amp; creates a 4-question quiz.</span>
+          <button onclick="runScanAI()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-7 py-2.5 rounded-xl transition cursor-pointer" data-i18n="btn_scan_explain">
+            Scan & Explain (1% → 100%)
+          </button>
+        </div>
+
+        <!-- 1% -> 100% Scan Progress -->
+        <div id="scanProgress" class="hidden mt-6 bg-slate-50 border border-blue-200 rounded-2xl p-8 text-center">
+          <div id="scPct" class="text-4xl font-extrabold text-blue-600 tabular-nums">1%</div>
+          <div id="scStage" class="text-sm font-medium text-slate-500 mt-1 mb-4">Reading textbook content...</div>
+          <div class="w-full max-w-md h-2.5 bg-slate-200 rounded-full mx-auto overflow-hidden">
+            <div id="scFill" class="h-full bg-gradient-to-r from-blue-600 to-teal-500 rounded-full transition-all duration-150" style="width: 1%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scan Result also appears here immediately -->
+      <div id="scanResultContainer" class="mt-6"></div>
+    </section>
+
+    <!-- 4. QUIZ VIEW -->
+    <section id="view-quiz" class="view-panel">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900" data-i18n="quiz_title">Conceptual Check Quiz</h2>
+            <p id="quizSubtitle" class="text-sm text-slate-500 mt-0.5">4 questions generated directly from your scanned page or topic.</p>
+          </div>
+          <button onclick="switchView('mindmap')" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-lg cursor-pointer">
+            View Mind Map
+          </button>
+        </div>
+
+        <div id="quizContainer">
+          <div class="text-center py-10 text-sm text-slate-500">
+            No quiz generated yet. Search a topic in <strong>Mind Map</strong> or scan a textbook page in <strong>Scan</strong> first.
+          </div>
+        </div>
+
+        <div id="quizActions" class="hidden mt-5 flex flex-wrap items-center gap-4 pt-4 border-t border-slate-100">
+          <button onclick="submitQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition cursor-pointer" data-i18n="btn_submit_quiz">
+            Submit Answers
+          </button>
+          <span id="quizScoreText" class="text-sm font-bold text-slate-900"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ASK AI DOUBT DESK -->
+    <section id="view-ask" class="view-panel">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900" data-i18n="ask_title">Ask AI — Doubt Desk</h2>
+        <p class="text-sm text-slate-500 mt-0.5 mb-4" data-i18n="ask_sub">Ask any question or paste a confusing sentence. Get a direct, simple explanation.</p>
+
+        <div id="chatMessages" class="h-80 sm:h-96 overflow-y-auto border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col gap-3 mb-4">
+          <div class="self-start max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-700 shadow-sm">
+            Hello! Ask me any academic doubt or paste a line from your textbook. I will explain it clearly in simple English.
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="askInput" type="text" placeholder="Ask any question..." onkeydown="if(event.key==='Enter') sendAskAI()" class="flex-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500">
+          <button id="askSendBtn" onclick="sendAskAI()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer" data-i18n="btn_send">
+            Send
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RIGHT: PERSISTENT FOUNDER / OWNER PROFILE COLUMN (3 cols on desktop) -->
+  <aside class="lg:col-span-3 lg:sticky lg:top-24">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm text-center">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Founder &amp; Owner</div>
+
+      <!-- Owner Avatar -->
+      <div id="ownerPhotoDisplay" class="w-24 h-24 rounded-full mx-auto mb-3 bg-gradient-to-br from-slate-800 to-blue-600 text-white font-extrabold text-2xl flex items-center justify-center overflow-hidden border-4 border-white shadow-md">
+        VP
+      </div>
+
+      <h3 class="font-bold text-slate-900 text-base">Vaibhav Pandey</h3>
+      <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+        Student Innovator • Class 9<br>Silvassa, India
+      </p>
+
+      <div class="mt-4">
+        <button onclick="document.getElementById('ownerPhotoInput').click()" class="w-full text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 py-2 rounded-xl transition cursor-pointer">
+          📷 Upload / Set Owner Photo
+        </button>
+        <input id="ownerPhotoInput" type="file" accept="image/*" class="hidden" onchange="saveOwnerPhoto(event)">
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 text-left">
+        <p class="text-xs text-slate-500 italic leading-relaxed">
+          “Making every difficult textbook page simple to see, read, and understand for every student.”
+        </p>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
+  <strong>SVLA — Structured Visual Learning Aid</strong> • Created by <strong>Vaibhav Pandey</strong> (Class 9, Silvassa)
+</footer>
+
+<script>
+  // ---------------- CONFIG & STATE ----------------
+  const apiKey = ""; // Leave empty; Canvas injects runtime API key for gemini-3-flash-preview
+  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+  let currentLang = "en";
+  let uploadedImageBase64 = null;
+  let uploadedImageMime = null;
+  let currentQuizData = [];
+  let selectedQuizAnswers = {};
+  let chatHistory = [];
+
+  // ---------------- TRANSLATIONS ----------------
+  const i18n = {
+    en: {
+      tagline: "Structured Visual Learning Aid",
+      nav_home: "Home", nav_mindmap: "Mind Map", nav_scan: "Scan", nav_quiz: "Quiz", nav_ask: "Ask AI",
+      hero_pill: "Real AI • Word-by-Word Clarity",
+      hero_title: "Understand any textbook page or topic clearly.",
+      hero_sub: "Type any topic or upload a textbook photo. SVLA breaks down every key term, builds a visual mind map, and generates a 4-question conceptual quiz.",
+      btn_generate: "Generate", btn_upload_page: "Upload Textbook Photo / Paragraph →",
+      feat1_t: "Word-by-Word Explanation", feat1_d: "Every difficult word and sentence explained in simple, clear English.",
+      feat2_t: "Visual Mind Map", feat2_d: "Color-coded concept cards and real-life examples tailored to your exact topic.",
+      feat3_t: "4-Question Quiz", feat3_d: "Conceptual check questions automatically generated from what you just studied.",
+      btn_scan_explain: "Scan & Explain",
+      scan_title: "Scan Textbook Photo or Paste Paragraph",
+      scan_sub: "Upload a clear photo of your textbook page OR paste any paragraph below for word-by-word explanation and a structured mind map.",
+      quiz_title: "Conceptual Check Quiz", btn_submit_quiz: "Submit Answers",
+      ask_title: "Ask AI — Doubt Desk", ask_sub: "Ask any question or paste a confusing sentence. Get a direct, simple explanation.", btn_send: "Send"
+    },
+    hi: {
+      tagline: "स्ट्रक्चर्ड विज़ुअल लर्निंग एड",
+      nav_home: "होम", nav_mindmap: "माइंड मैप", nav_scan: "स्कैन", nav_quiz: "क्विज़", nav_ask: "AI से पूछें",
+      hero_pill: "रियल AI • शब्द-दर-शब्द स्पष्टता",
+      hero_title: "किसी भी किताब के पेज या विषय को आसानी से समझें।",
+      hero_sub: "टॉपिक लिखें या किताब का फ़ोटो अपलोड करें। SVLA हर शब्द का अर्थ, माइंड मैप और 4 प्रश्नों की क्विज़ तैयार करता है।",
+      btn_generate: "बनाएं", btn_upload_page: "किताब का फ़ोटो / पैराग्राफ अपलोड करें →",
+      feat1_t: "शब्द-दर-शब्द व्याख्या", feat1_d: "हर कठिन शब्द और वाक्य को सरल अंग्रेज़ी में समझाया गया।",
+      feat2_t: "विज़ुअल माइंड मैप", feat2_d: "आपके विषय के अनुसार रंगीन कार्ड और उदाहरण।",
+      feat3_t: "4 प्रश्नों की क्विज़", feat3_d: "जो पढ़ा है उसी पर आधारित कॉन्सेप्ट चेक क्विज़।",
+      btn_scan_explain: "स्कैन और व्याख्या करें",
+      scan_title: "किताब का फ़ोटो स्कैन करें या पैराग्राफ पेस्ट करें",
+      scan_sub: "फ़ोटो अपलोड करें या पैराग्राफ पेस्ट करें ताकि हर शब्द और वाक्य स्पष्ट हो सके।",
+      quiz_title: "कॉन्सेप्ट चेक क्विज़", btn_submit_quiz: "उत्तर जमा करें",
+      ask_title: "Ask AI — डाउट डेस्क", ask_sub: "कोई भी सवाल पूछें और सीधा, सरल उत्तर पाएं।", btn_send: "भेजें"
+    },
+    gu: {
+      tagline: "સ્ટ્રક્ચર્ડ વિઝ્યુઅલ લર્નિંગ એઇડ",
+      nav_home: "હોમ", nav_mindmap: "માઇન્ડ મેપ", nav_scan: "સ્કેન", nav_quiz: "ક્વિઝ", nav_ask: "AI ને પૂછો",
+      hero_pill: "રિયલ AI • શબ્દ-દર-શબ્દ સ્પષ્ટતા",
+      hero_title: "કોઈપણ પાઠ્યપુસ્તકના પેજ અથવા વિષયને સરળતાથી સમજો.",
+      hero_sub: "ટોપિક લખો અથવા ફોટો અપલોડ કરો. SVLA દરેક શબ્દનો અર્થ, માઇન્ડ મેપ અને 4 પ્રશ્નોની ક્વિઝ બનાવે છે.",
+      btn_generate: "બનાવો", btn_upload_page: "ફોટો / ફકરો અપલોડ કરો →",
+      feat1_t: "શબ્દ-દર-શબ્દ સમજૂતી", feat1_d: "દરેક મુશ્કેલ શબ્દ અને વાક્યની સરળ અંગ્રેજી સમજૂતી.",
+      feat2_t: "વિઝ્યુઅલ માઇન્ડ મેપ", feat2_d: "તમારા વિષય મુજબ રંગીન કાર્ડ્સ અને ઉદાહરણો.",
+      feat3_t: "4 પ્રશ્નોની ક્વિઝ", feat3_d: "તમે જે શીખ્યા છો તેના પર આધારિત ક્વિઝ.",
+      btn_scan_explain: "સ્કેન અને સમજૂતી",
+      scan_title: "પાઠ્યપુસ્તકનો ફોટો સ્કેન કરો અથવા ફકરો પેસ્ટ કરો",
+      scan_sub: "ફોટો અપલોડ કરો અથવા ફકરો પેસ્ટ કરો.",
+      quiz_title: "કોન્સેપ્ટ ચેક ક્વિઝ", btn_submit_quiz: "જવાબો સબમિટ કરો",
+      ask_title: "Ask AI — ડાઉટ ડેસ્ક", ask_sub: "કોઈપણ પ્રશ્ન પૂછો અને સીધો જવાબ મેળવો.", btn_send: "મોકલો"
+    }
+  };
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    const dict = i18n[lang] || i18n.en;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (dict[k]) el.textContent = dict[k];
+    });
+  }
+
+  // ---------------- NAVIGATION & TOAST ----------------
+  function switchView(viewName) {
+    document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById("view-" + viewName).classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      const active = btn.dataset.nav === viewName;
+      btn.classList.toggle("text-slate-900", active);
+      btn.classList.toggle("bg-slate-100", active);
+      btn.classList.toggle("text-slate-600", !active);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 3600);
+  }
+
+  // ---------------- OWNER PHOTO (PERSISTENT localStorage) ----------------
+  function saveOwnerPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        localStorage.setItem("svla_owner_photo_v1", e.target.result);
+        renderOwnerPhoto();
+        showToast("Owner photo saved.");
+      } catch {
+        showToast("Image is too large for browser storage. Try a smaller photo.");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderOwnerPhoto() {
+    const saved = localStorage.getItem("svla_owner_photo_v1");
+    const box = document.getElementById("ownerPhotoDisplay");
+    if (saved) {
+      box.innerHTML = `<img src="${saved}" alt="Vaibhav Pandey" class="w-full h-full object-cover">`;
+    }
+  }
+
+  // ---------------- IMAGE UPLOAD & PREVIEW ----------------
+  function handlePageImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    uploadedImageMime = file.type || "image/jpeg";
+    const reader = new FileReader();
+    reader.onload = e => {
+      const dataUrl = e.target.result;
+      uploadedImageBase64 = dataUrl.split(",")[1];
+      document.getElementById("imagePreviewEl").src = dataUrl;
+      document.getElementById("imagePreviewWrap").classList.remove("hidden");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearUploadedImage() {
+    uploadedImageBase64 = null;
+    uploadedImageMime = null;
+    document.getElementById("pagePhotoInput").value = "";
+    document.getElementById("imagePreviewWrap").classList.add("hidden");
+  }
+
+  // ---------------- PROGRESS ANIMATION (1% -> 100%) ----------------
+  function runProgressCycle(prefix, asyncTask) {
+    const wrap = document.getElementById(prefix + "Progress");
+    const pctEl = document.getElementById(prefix === "mindmap" ? "mmPct" : "scPct");
+    const stageEl = document.getElementById(prefix === "mindmap" ? "mmStage" : "scStage");
+    const fillEl = document.getElementById(prefix === "mindmap" ? "mmFill" : "scFill");
+
+    wrap.classList.remove("hidden");
+    let pct = 1;
+    pctEl.textContent = "1%";
+    fillEl.style.width = "1%";
+    stageEl.textContent = "Scanning input (1%)...";
+
+    const interval = setInterval(() => {
+      if (pct < 92) {
+        pct += Math.floor(Math.random() * 6) + 3;
+        if (pct > 92) pct = 92;
+        pctEl.textContent = pct + "%";
+        fillEl.style.width = pct + "%";
+        if (pct < 35) stageEl.textContent = "Extracting textbook words & terms...";
+        else if (pct < 70) stageEl.textContent = "Building color-coded mind map...";
+        else stageEl.textContent = "Preparing word-by-word English & quiz...";
+      }
+    }, 140);
+
+    asyncTask()
+      .then(() => {
+        clearInterval(interval);
+        pctEl.textContent = "100%";
+        fillEl.style.width = "100%";
+        stageEl.textContent = "Complete (100%)";
+        setTimeout(() => wrap.classList.add("hidden"), 400);
+      })
+      .catch(err => {
+        clearInterval(interval);
+        wrap.classList.add("hidden");
+        showToast(err.message || "AI request failed.");
+      });
+  }
+
+  // ---------------- GEMINI API HELPER ----------------
+  async function callGeminiJSON(parts) {
+    const response = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts }],
+        generationConfig: { responseMimeType: "application/json" }
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error?.message || "Gemini API request failed.");
+    }
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const cleaned = text.replace(/```json|```/gi, "").trim();
+    return JSON.parse(cleaned);
+  }
+
+  function buildStructuredPrompt(contextNote) {
+    const langName = currentLang === "hi" ? "Hindi" : currentLang === "gu" ? "Gujarati" : "English";
+    return `You are SVLA, an expert educational AI. Analyze the given topic, paragraph, or textbook page image and return ONLY valid JSON matching this schema:
+{
+  "title": "Concise topic or chapter title",
+  "summary": "Clear, complete explanation in simple English so any student understands the whole paragraph.",
+  "mindMap": [
+    { "heading": "Short node title", "point": "Clear concise explanation", "color": "emerald|amber|blue|violet|rose|teal" }
+  ],
+  "wordByWord": [
+    { "word": "Exact word or phrase from the textbook/topic", "meaning": "Simple English explanation of what it means here" }
+  ],
+  "realLifeExample": "One crisp practical example (do NOT force unrelated theories).",
+  "quiz": [
+    { "question": "Conceptual question", "options": ["Opt A", "Opt B", "Opt C", "Opt D"], "correctIndex": 0 }
+  ]
+}
+Rules:
+- Include 4 to 6 mindMap cards.
+- Include wordByWord entries covering every important word/phrase of the paragraph so a student understands each word in English.
+- Include exactly 4 conceptual quiz questions.
+- Keep language clear and natural (${langName} UI context, English explanations as requested).
+Context: ${contextNote}`;
+  }
+
+  // ---------------- ENTRY ACTIONS ----------------
+  function startFromHome() {
+    const topic = document.getElementById("homeTopicInput").value.trim();
+    if (!topic) {
+      showToast("Please enter a topic or chapter name.");
+      return;
+    }
+    document.getElementById("mindmapTopicInput").value = topic;
+    switchView("mindmap");
+    runTopicAI();
+  }
+
+  function runTopicAI() {
+    const topic = document.getElementById("mindmapTopicInput").value.trim();
+    if (!topic) {
+      showToast("Please enter a topic first.");
+      return;
+    }
+    document.getElementById("mindmapResult").innerHTML = "";
+    runProgressCycle("mindmap", async () => {
+      const result = await callGeminiJSON([{ text: buildStructuredPrompt(topic) }]);
+      renderStudyOutput(result, "mindmapResult");
+      loadQuiz(result);
+    });
+  }
+
+  function runScanAI() {
+    const paragraph = document.getElementById("pasteParagraphInput").value.trim();
+    if (!uploadedImageBase64 && !paragraph) {
+      showToast("Please upload a textbook photo or paste a paragraph.");
+      return;
+    }
+
+    const parts = [];
+    if (uploadedImageBase64) {
+      parts.push({ inlineData: { mimeType: uploadedImageMime, data: uploadedImageBase64 } });
+      document.getElementById("scanLaserBeam").classList.remove("hidden");
+    }
+    const promptText = paragraph
+      ? buildStructuredPrompt(`Paragraph:
+${paragraph}`)
+      : buildStructuredPrompt("Read every word and paragraph on this textbook page image and explain each word in simple English.");
+    parts.push({ text: promptText });
+
+    document.getElementById("scanResultContainer").innerHTML = "";
+    runProgressCycle("scan", async () => {
+      const result = await callGeminiJSON(parts);
+      document.getElementById("scanLaserBeam").classList.add("hidden");
+      renderStudyOutput(result, "scanResultContainer");
+      renderStudyOutput(result, "mindmapResult");
+      loadQuiz(result);
+    });
+  }
+
+  // ---------------- RENDER MIND MAP + WORD-BY-WORD ----------------
+  const colorMap = {
+    emerald: "bg-emerald-50 border-emerald-200 text-emerald-900",
+    amber: "bg-amber-50 border-amber-200 text-amber-900",
+    blue: "bg-blue-50 border-blue-200 text-blue-900",
+    violet: "bg-violet-50 border-violet-200 text-violet-900",
+    rose: "bg-rose-50 border-rose-200 text-rose-900",
+    teal: "bg-teal-50 border-teal-200 text-teal-900"
+  };
+
+  function renderStudyOutput(data, targetId) {
+    const cardsHTML = (data.mindMap || []).map((item, idx) => {
+      const style = colorMap[item.color] || colorMap.blue;
+      return `
+        <div class="border rounded-xl p-4 ${style}">
+          <div class="text-xs font-extrabold uppercase tracking-wider opacity-75 mb-1">Branch ${idx + 1}</div>
+          <div class="font-bold text-base mb-1">${escapeHtml(item.heading)}</div>
+          <p class="text-sm opacity-90 leading-relaxed">${escapeHtml(item.point)}</p>
+        </div>
+      `;
+    }).join("");
+
+    const wordsHTML = (data.wordByWord || []).map(w => `
+      <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="font-bold text-slate-900 text-sm shrink-0">${escapeHtml(w.word)}</span>
+        <span class="hidden sm:inline text-slate-300">—</span>
+        <span class="text-sm text-slate-600">${escapeHtml(w.meaning)}</span>
+      </div>
+    `).join("");
+
+    document.getElementById(targetId).innerHTML = `
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+        <!-- Header Banner -->
+        <div class="bg-slate-900 text-white rounded-2xl p-6 text-center">
+          <h2 class="text-2xl font-extrabold tracking-tight">${escapeHtml(data.title || "Concept Breakdown")}</h2>
+          <p class="text-slate-300 text-sm mt-2 max-w-2xl mx-auto leading-relaxed">${escapeHtml(data.summary || "")}</p>
+        </div>
+
+        <!-- Flowchart Mind Map -->
+        <div>
+          <div class="mm-line"></div>
+          <div class="text-center mb-4">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-4 py-1 rounded-full">
+              Visual Mind Map
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cardsHTML}</div>
+        </div>
+
+        <!-- Word-by-Word English Explanation -->
+        <div class="pt-2 border-t border-slate-100">
+          <h3 class="text-base font-bold text-slate-900 mb-3">Word-by-Word English Explanation</h3>
+          <div class="space-y-2">${wordsHTML}</div>
+        </div>
+
+        <!-- Practical Example -->
+        ${data.realLifeExample ? `
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">Practical Example</div>
+            <p class="text-sm text-amber-950">${escapeHtml(data.realLifeExample)}</p>
+          </div>
+        ` : ""}
+
+        <!-- Quiz CTA -->
+        <div class="flex justify-end pt-2">
+          <button onclick="switchView('quiz')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition cursor-pointer">
+            Take 4-Question Quiz →
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------------- QUIZ LOGIC ----------------
+  function loadQuiz(data) {
+    currentQuizData = data.quiz || [];
+    selectedQuizAnswers = {};
+    document.getElementById("quizScoreText").textContent = "";
+    document.getElementById("quizSubtitle").textContent = `Topic: ${data.title || "Generated Lesson"}`;
+
+    if (!currentQuizData.length) {
+      document.getElementById("quizActions").classList.add("hidden");
+      return;
+    }
+
+    document.getElementById("quizActions").classList.remove("hidden");
+    document.getElementById("quizContainer").innerHTML = currentQuizData.map((q, qIdx) => `
+      <div class="border border-slate-200 rounded-xl p-4 mb-4 bg-slate-50/50" id="qcard-${qIdx}">
+        <div class="font-semibold text-slate-900 text-sm mb-3">${qIdx + 1}. ${escapeHtml(q.question)}</div>
+        <div class="space-y-2">
+          ${(q.options || []).map((opt, oIdx) => `
+            <button onclick="selectQuizOption(${qIdx}, ${oIdx})" data-q="${qIdx}" data-o="${oIdx}" class="q-btn w-full text-left text-sm px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer">
+              <span class="font-bold mr-2">${String.fromCharCode(65 + oIdx)}.</span>${escapeHtml(opt)}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function selectQuizOption(qIdx, oIdx) {
+    selectedQuizAnswers[qIdx] = oIdx;
+    document.querySelectorAll(`.q-btn[data-q="${qIdx}"]`).forEach(btn => {
+      const isSelected = Number(btn.dataset.o) === oIdx;
+      btn.classList.toggle("border-blue-600", isSelected);
+      btn.classList.toggle("bg-blue-50", isSelected);
+      btn.classList.toggle("font-semibold", isSelected);
+    });
+  }
+
+  function submitQuiz() {
+    let score = 0;
+    currentQuizData.forEach((q, qIdx) => {
+      const picked = selectedQuizAnswers[qIdx];
+      document.querySelectorAll(`.q-btn[data-q="${qIdx}"]`).forEach(btn => {
+        const oIdx = Number(btn.dataset.o);
+        btn.classList.remove("border-blue-600", "bg-blue-50", "font-semibold");
+        if (oIdx === q.correctIndex) {
+          btn.classList.add("border-emerald-600", "bg-emerald-50", "text-emerald-900", "font-semibold");
+        } else if (picked === oIdx) {
+          btn.classList.add("border-red-500", "bg-red-50", "text-red-900");
+        }
+      });
+      if (picked === q.correctIndex) score++;
+    });
+    document.getElementById("quizScoreText").textContent = `Score: ${score} / ${currentQuizData.length}`;
+  }
+
+  // ---------------- ASK AI DOUBT DESK ----------------
+  async function sendAskAI() {
+    const input = document.getElementById("askInput");
+    const btn = document.getElementById("askSendBtn");
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = "";
+    const box = document.getElementById("chatMessages");
+    box.innerHTML += `
+      <div class="self-end max-w-[85%] bg-slate-900 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm shadow-sm">
+        ${escapeHtml(text)}
+      </div>
+    `;
+    box.scrollTop = box.scrollHeight;
+
+    chatHistory.push({ role: "user", parts: [{ text }] });
+    btn.disabled = true;
+    btn.textContent = "...";
+
+    try {
+      const res = await fetch(GEMINI_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: chatHistory })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "Failed to get AI response.");
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+      chatHistory.push({ role: "model", parts: [{ text: reply }] });
+
+      box.innerHTML += `
+        <div class="self-start max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-700 shadow-sm whitespace-pre-wrap">
+          ${escapeHtml(reply)}
+        </div>
+      `;
+      box.scrollTop = box.scrollHeight;
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = i18n[currentLang]?.btn_send || "Send";
+    }
+  }
+
+  // ---------------- UTILS ----------------
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  renderOwnerPhoto();
+</script>
+</body>
+</html>
